@@ -1,0 +1,166 @@
+
+{% extends "base.html" %}
+
+{% block title %}Eligibility Results - ScholarCheck{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-check2-circle text-primary me-2"></i>Eligibility Results
+        </h2>
+              <div class="d-flex gap-2">
+            <a href="{{ url_for('eligibility.download_report') }}" class="btn btn-danger btn-sm">
+                <i class="bi bi-file-earmark-pdf"></i> Download PDF Report
+            </a>
+            <a href="{{ url_for('student.edit_profile') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-pencil-square"></i> Edit my profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Profile used for the check -->
+    <div class="card profile-card shadow-sm mb-4">
+        <div class="card-body">
+            <p class="text-muted small mb-2">Results are based on this profile:</p>
+            <span class="badge text-bg-light border me-1 mb-1">Marks: {{ '%.2f'|format(profile.marks_percentage) }}%</span>
+            <span class="badge text-bg-light border me-1 mb-1">Income: {{ inr(profile.annual_family_income) }}</span>
+            <span class="badge text-bg-light border me-1 mb-1">Category: {{ profile.category }}</span>
+            <span class="badge text-bg-light border me-1 mb-1">State: {{ profile.state }}</span>
+            <span class="badge text-bg-light border me-1 mb-1">Level: {{ profile.course_level }}</span>
+        </div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="row g-3 mb-4 text-center">
+        <div class="col-6 col-lg-3">
+            <div class="card summary-card shadow-sm"><div class="card-body">
+                <div class="fs-2 fw-bold">{{ total }}</div>
+                <div class="text-muted small">Scholarships checked</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card summary-card shadow-sm"><div class="card-body">
+                <div class="fs-2 fw-bold text-success">{{ eligible_count }}</div>
+                <div class="text-muted small">Eligible</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card summary-card shadow-sm"><div class="card-body">
+                <div class="fs-2 fw-bold text-danger">{{ not_eligible_count }}</div>
+                <div class="text-muted small">Not eligible</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card summary-card shadow-sm"><div class="card-body">
+                <div class="fs-2 fw-bold text-primary">{{ potential_amount }}</div>
+                <div class="text-muted small">Per year from open eligible ones</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="alert alert-warning small">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+        The scholarships are <strong>SAMPLE DATA</strong>, so these results are only a test of the
+        eligibility engine. Real eligibility must be confirmed on the official website.
+    </div>
+
+    <!-- Filter tabs -->
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item">
+            <a class="nav-link {% if show == 'all' %}active{% endif %}"
+               href="{{ url_for('eligibility.check', show='all') }}">All ({{ total }})</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if show == 'eligible' %}active{% endif %}"
+               href="{{ url_for('eligibility.check', show='eligible') }}">Eligible ({{ eligible_count }})</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if show == 'not_eligible' %}active{% endif %}"
+               href="{{ url_for('eligibility.check', show='not_eligible') }}">Not Eligible ({{ not_eligible_count }})</a>
+        </li>
+    </ul>
+
+    <!-- Result cards -->
+    {% if results %}
+    <div class="row g-4">
+        {% for s in results %}
+        <div class="col-lg-6" id="sch-{{ s.id }}">
+            <div class="card result-card shadow-sm h-100 {% if s.result.eligible %}result-eligible{% else %}result-not{% endif %}">
+                <div class="card-body d-flex flex-column">
+
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h5 class="fw-bold mb-0">
+                            <a href="{{ url_for('scholarships.detail', scholarship_id=s.id) }}"
+                               class="text-decoration-none text-dark">{{ s.name }}</a>
+                        </h5>
+                        {% if s.result.eligible %}
+                        <span class="badge text-bg-success fs-6 text-nowrap"><i class="bi bi-check-circle-fill"></i> Eligible</span>
+                        {% else %}
+                        <span class="badge text-bg-danger fs-6 text-nowrap"><i class="bi bi-x-circle-fill"></i> Not Eligible</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-2">
+                        {% if s.is_sample_data %}<span class="badge text-bg-warning">SAMPLE DATA</span>{% endif %}
+                        <span class="text-muted small">{{ s.provider }}</span>
+                    </div>
+
+                    <p class="small mb-2">
+                        <i class="bi bi-cash-coin text-success"></i>
+                        {% if s.amount %}<strong>{{ inr(s.amount) }}</strong> / year{% else %}{{ s.amount_note or 'Amount not given' }}{% endif %}
+                        &nbsp;|&nbsp;
+                        <i class="bi bi-calendar-event"></i> {{ s.dl.display }}
+                        <span class="badge text-bg-{{ s.dl.badge }}">{{ s.dl.label }}</span>
+                    </p>
+
+                    {% if s.result.eligible and s.dl.expired %}
+                    <div class="alert alert-secondary py-1 small mb-2">
+                        You meet the rules, but the deadline has already passed.
+                    </div>
+                    {% endif %}
+
+                    <!-- The reason for every rule -->
+                    <ul class="list-unstyled check-list small mb-3">
+                        {% for c in s.result.checks %}
+                        <li class="{% if c.ok %}check-pass{% else %}check-fail{% endif %}">
+                            {% if c.ok %}<i class="bi bi-check-circle-fill"></i>{% else %}<i class="bi bi-x-circle-fill"></i>{% endif %}
+                            <strong>{{ c.rule }}:</strong> {{ c.text }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('scholarships.detail', scholarship_id=s.id) }}"
+                           class="btn btn-primary btn-sm">View Details</a>
+                        {% if s.official_link %}
+                        <a href="{{ s.official_link }}" target="_blank" rel="noopener noreferrer"
+                           class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-box-arrow-up-right"></i> Official Site
+                        </a>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('scholarships.toggle_save', scholarship_id=s.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="next" value="{{ request.full_path }}">
+                            {% if s.id in saved_ids %}
+                            <button type="submit" class="btn btn-warning btn-sm"><i class="bi bi-bookmark-fill"></i> Saved</button>
+                            {% else %}
+                            <button type="submit" class="btn btn-outline-primary btn-sm"><i class="bi bi-bookmark"></i> Save</button>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-emoji-neutral fs-1 text-muted"></i>
+        <h5 class="mt-3">Nothing to show here</h5>
+        <p class="text-muted">Try another tab.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholarship Eligibility Checker</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #222;
+        }
+
+        header {
+            background: #253b80;
+            color: white;
+            padding: 22px 8%;
+        }
+
+        header h2 {
+            margin-bottom: 8px;
+        }
+
+        .hero {
+            background: #e1eaff;
+            padding: 55px 8%;
+            text-align: center;
+        }
+
+        .hero h1 {
+            color: #253b80;
+            font-size: 34px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            font-size: 17px;
+            color: #444;
+        }
+
+        .container {
+            padding: 35px 8%;
+        }
+
+        .container h2 {
+            color: #253b80;
+            margin-bottom: 22px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000012;
+        }
+
+        .card h3 {
+            color: #253b80;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #253b80;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 12px;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        footer {
+            background: #253b80;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Scholarship Eligibility Checker</h2>
+    <p>Find the right scholarship for your future</p>
+</header>
+
+<section class="hero">
+    <h1>Welcome to Scholarship Checker</h1>
+    <p>Discover scholarship opportunities and achieve your dreams.</p>
+</section>
+
+<div class="container">
+    <h2>Available Scholarships</h2>
+
+    {% if scholarships %}
+    <div class="cards">
+
+        {% for scholarship in scholarships %}
+        <div class="card">
+
+            <h3>{{ scholarship.name }}</h3>
+
+            <p><b>Provider:</b> {{ scholarship.provider }}</p>
+
+            <p><b>Amount:</b>
+                {% if scholarship.amount %}
+                    ₹{{ scholarship.amount }}
+                {% else %}
+                    Not specified
+                {% endif %}
+            </p>
+
+            <p><b>Eligibility:</b>
+                {{ scholarship.eligibility_summary or 'Check official details' }}
+            </p>
+
+            <p><b>Deadline:</b>
+                {{ scholarship.deadline or 'Not specified' }}
+            </p>
+
+            <p>{{ scholarship.description or '' }}</p>
+
+            {% if scholarship.official_link %}
+            <a href="{{ scholarship.official_link }}"
+               target="_blank" class="btn">
+                Official Website
+            </a>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+    <div class="empty">
+        No scholarships available currently.
+    </div>
+    {% endif %}
+
+</div>
+
+<footer>
+    <p>Scholarship Eligibility Checker | Student Project 2026</p>
+</footer>
+
+</body>
+</html>

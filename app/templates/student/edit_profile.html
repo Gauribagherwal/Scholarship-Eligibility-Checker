@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - ScholarCheck{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card profile-card shadow">
+                <div class="card-body p-4">
+
+                    <h3 class="fw-bold mb-1">
+                        <i class="bi bi-pencil-square text-primary me-2"></i>
+                        {% if is_new %}Complete Your Profile{% else %}Edit Your Profile{% endif %}
+                    </h3>
+                    <p class="text-muted">
+                        Your details are used only to check scholarship eligibility.
+                        Fields marked <span class="text-danger">*</span> are required.
+                    </p>
+
+                    <form method="POST" action="{{ url_for('student.edit_profile') }}" novalidate>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <h5 class="section-title">Personal Details</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="date_of_birth" class="form-label">Date of Birth <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="date_of_birth" name="date_of_birth"
+                                       value="{{ form.get('date_of_birth', '') }}" max="{{ today }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="gender" class="form-label">Gender</label>
+                                <select class="form-select" id="gender" name="gender">
+                                    <option value="">-- Select --</option>
+                                    {% for g_option in genders %}
+                                    <option value="{{ g_option }}" {% if form.get('gender') == g_option %}selected{% endif %}>{{ g_option }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="state" class="form-label">State <span class="text-danger">*</span></label>
+                                <select class="form-select" id="state" name="state" required>
+                                    <option value="">-- Select State --</option>
+                                    {% for s in states %}
+                                    <option value="{{ s }}" {% if form.get('state') == s %}selected{% endif %}>{{ s }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                                <select class="form-select" id="category" name="category" required>
+                                    <option value="">-- Select Category --</option>
+                                    {% for c in categories %}
+                                    <option value="{{ c }}" {% if form.get('category') == c %}selected{% endif %}>{{ c }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <h5 class="section-title">Family and Marks</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="annual_family_income" class="form-label">Annual Family Income (₹) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="annual_family_income"
+                                       name="annual_family_income" min="0" max="100000000" step="1"
+                                       value="{{ form.get('annual_family_income', '') | int if form.get('annual_family_income') not in (None, '') else '' }}"
+                                       required>
+                                <small id="incomeWords" class="text-primary"></small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="marks_percentage" class="form-label">Latest Marks (%) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="marks_percentage"
+                                       name="marks_percentage" min="0" max="100" step="0.01"
+                                       value="{{ form.get('marks_percentage', '') }}" required>
+                                <small class="text-muted">Percentage of your last exam (0 to 100).</small>
+                            </div>
+                        </div>
+
+                        <h5 class="section-title">Course and College</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="course_name" class="form-label">Course Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="course_name" name="course_name"
+                                       value="{{ form.get('course_name', '') }}" maxlength="100"
+                                       placeholder="e.g. BCA" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="course_level" class="form-label">Course Level <span class="text-danger">*</span></label>
+                                <select class="form-select" id="course_level" name="course_level" required>
+                                    <option value="">-- Select Level --</option>
+                                    {% for level in course_levels %}
+                                    <option value="{{ level }}" {% if form.get('course_level') == level %}selected{% endif %}>{{ level }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="college_name" class="form-label">College Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="college_name" name="college_name"
+                                       value="{{ form.get('college_name', '') }}" maxlength="150" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="current_year" class="form-label">Current Year</label>
+                                <input type="number" class="form-control" id="current_year" name="current_year"
+                                       min="1" max="6" value="{{ form.get('current_year', '') or '' }}">
+                            </div>
+                            <div class="col-12">
+                                <label for="university_name" class="form-label">University Name</label>
+                                <input type="text" class="form-control" id="university_name" name="university_name"
+                                       value="{{ form.get('university_name', '') or '' }}" maxlength="150">
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Save Profile
+                            </button>
+                            {% if not is_new %}
+                            <a href="{{ url_for('student.profile') }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

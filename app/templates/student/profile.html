@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - ScholarCheck{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="fw-bold mb-0"><i class="bi bi-person-badge text-primary me-2"></i>My Profile</h2>
+        <a href="{{ url_for('student.edit_profile') }}" class="btn btn-primary">
+            <i class="bi bi-pencil-square"></i> Edit Profile
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Personal details -->
+        <div class="col-lg-6">
+            <div class="card profile-card shadow-sm h-100">
+                <div class="card-header profile-card-header">
+                    <i class="bi bi-person-fill me-2"></i>Personal Details
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Name</span><strong>{{ g.user['full_name'] }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Email</span><strong>{{ g.user['email'] }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Date of Birth</span><strong>{{ dob_display }} ({{ age }} years)</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Gender</span><strong>{{ profile['gender'] or 'Not given' }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">State</span><strong>{{ profile['state'] }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Category</span>
+                        <span class="badge bg-primary fs-6">{{ profile['category'] }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Academic and family details -->
+        <div class="col-lg-6">
+            <div class="card profile-card shadow-sm h-100">
+                <div class="card-header profile-card-header">
+                    <i class="bi bi-book-fill me-2"></i>Academic and Family Details
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Annual Family Income</span>
+                        <strong>₹ {{ '{:,.0f}'.format(profile['annual_family_income']) }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Marks</span>
+                        <strong>{{ '%.2f'|format(profile['marks_percentage']) }} %</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Course</span><strong>{{ profile['course_name'] }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Course Level</span><strong>{{ profile['course_level'] }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Current Year</span>
+                        <strong>{{ profile['current_year'] or 'Not given' }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">College</span><strong>{{ profile['college_name'] }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">University</span>
+                        <strong>{{ profile['university_name'] or 'Not given' }}</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <p class="text-muted small mt-3 mb-0">
+        <i class="bi bi-clock-history"></i> Last updated: {{ profile['updated_at'] }} (UTC)
+    </p>
+</div>
+{% endblock %}

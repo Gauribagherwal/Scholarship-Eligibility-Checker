@@ -1,0 +1,242 @@
+/* style.css - our own styling on top of Bootstrap */
+
+:root {
+    --brand-dark: #1e3a8a;
+    --brand-main: #2563eb;
+    --brand-light: #60a5fa;
+}
+
+body {
+    background-color: #f4f7fb;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Navbar */
+.app-navbar {
+    background: linear-gradient(90deg, var(--brand-dark), var(--brand-main));
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Hero section */
+.hero {
+    background: linear-gradient(135deg, var(--brand-dark), var(--brand-main) 60%, var(--brand-light));
+    padding-bottom: 4rem;
+}
+
+/* Statistic cards slightly overlap the hero */
+.stats-row {
+    margin-top: -3rem;
+    position: relative;
+}
+
+.stat-card {
+    border: none;
+    border-radius: 14px;
+    transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+/* How it works */
+.step-box {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 1.5rem 1rem;
+    height: 100%;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.step-number {
+    width: 48px;
+    height: 48px;
+    line-height: 48px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: var(--brand-main);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+/* Footer */
+.app-footer {
+    background: #1f2937;
+    color: #d1d5db;
+}
+/* ---------- Login and Register cards ---------- */
+.auth-card {
+    border: none;
+    border-radius: 16px;
+}
+/* ---------- Profile pages ---------- */
+.profile-card {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.profile-card-header {
+    background: linear-gradient(90deg, var(--brand-dark), var(--brand-main));
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.section-title {
+    color: var(--brand-dark);
+    border-bottom: 2px solid #e5e7eb;
+    padding-bottom: 0.4rem;
+    margin-bottom: 1rem;
+}
+/* ---------- Scholarship pages ---------- */
+.filter-card {
+    border: none;
+    border-radius: 14px;
+}
+
+.scholarship-card {
+    border: none;
+    border-radius: 14px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.scholarship-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12) !important;
+}
+
+.stretched-link-title:hover {
+    color: var(--brand-main) !important;
+}
+/* ---------- Eligibility results ---------- */
+.summary-card {
+    border: none;
+    border-radius: 14px;
+}
+
+.result-card {
+    border: none;
+    border-left: 6px solid #9ca3af;
+    border-radius: 14px;
+}
+
+.result-eligible {
+    border-left-color: #16a34a;
+}
+
+.result-not {
+    border-left-color: #dc2626;
+}
+
+.check-list li {
+    padding: 4px 0;
+}
+
+.check-pass i {
+    color: #16a34a;
+}
+
+.check-fail {
+    color: #b91c1c;
+}
+
+.check-fail i {
+    color: #dc2626;
+}
+
+[id^="sch-"] {
+    scroll-margin-top: 80px;
+}
+
+/* ---------- Eligibility results ---------- */
+.summary-card {
+    border: none;
+    border-radius: 14px;
+}
+
+.result-card {
+    border: none;
+    border-left: 6px solid #9ca3af;
+    border-radius: 14px;
+}
+
+.result-eligible {
+    border-left-color: #16a34a;
+}
+
+.result-not {
+    border-left-color: #dc2626;
+}
+
+.check-list li {
+    padding: 4px 0;
+}
+
+.check-pass i {
+    color: #16a34a;
+}
+
+.check-fail {
+    color: #b91c1c;
+}
+
+.check-fail i {
+    color: #dc2626;
+}
+
+[id^="sch-"] {
+    scroll-margin-top: 80px;
+}
+/* ---------- Dashboard ---------- */
+.dash-stat {
+    border: none;
+    border-radius: 14px;
+    text-align: center;
+    transition: transform 0.2s ease;
+}
+
+.dash-stat:hover {
+    transform: translateY(-4px);
+}
+
+.dash-stat i {
+    font-size: 2rem;
+}
+
+.dash-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.status-box {
+    min-width: 90px;
+}
+
+.status-select {
+    font-weight: 600;
+}
+
+.status-select.status-secondary { border-color: #6c757d; }
+.status-select.status-info      { border-color: #0dcaf0; }
+.status-select.status-primary   { border-color: #0d6efd; }
+.status-select.status-success   { border-color: #198754; }
+.status-select.status-danger    { border-color: #dc3545; }
+/* ---------- Document checklist ---------- */
+.doc-done {
+    text-decoration: line-through;
+    color: #6b7280;
+}
+
+@media print {
+    .navbar,
+    .app-footer,
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff;
+    }
+}

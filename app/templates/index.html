@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Scholarship Eligibility Checker{% endblock %}
+
+{% block content %}
+
+<!-- ========== HERO SECTION ========== -->
+<section class="hero text-white text-center">
+    <div class="container py-5">
+        <h1 class="display-4 fw-bold">Find Scholarships You Are Eligible For</h1>
+        <p class="lead mt-3 mb-4">
+            Enter your details once. We check marks, income, category and state,
+            and tell you <strong>why</strong> you are eligible or not.
+        </p>
+       {% if g.user %}
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-light btn-lg">
+        <i class="bi bi-speedometer2"></i> Go to Dashboard
+    </a>
+{% else %}
+    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg me-2">
+        <i class="bi bi-person-plus"></i> Register
+    </a>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+        <i class="bi bi-box-arrow-in-right"></i> Login
+    </a>
+{% endif %}
+    </div>
+</section>
+
+<!-- ========== STATISTICS ========== -->
+<section class="container stats-row">
+    <div class="row g-3 text-center">
+        <div class="col-md-6">
+            <div class="card stat-card shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-award-fill fs-1 text-primary"></i>
+                    <h2 class="fw-bold counter" data-target="{{ total_scholarships }}">0</h2>
+                    <p class="text-muted mb-0">Scholarships Listed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card stat-card shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-people-fill fs-1 text-success"></i>
+                    <h2 class="fw-bold counter" data-target="{{ total_students }}">0</h2>
+                    <p class="text-muted mb-0">Registered Students</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== HOW IT WORKS ========== -->
+<section class="container py-5">
+    <h2 class="text-center fw-bold mb-4">How It Works</h2>
+    <div class="row g-4 text-center">
+        <div class="col-md-3">
+            <div class="step-box">
+                <div class="step-number">1</div>
+                <h5>Register</h5>
+                <p class="text-muted">Create your free student account.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="step-box">
+                <div class="step-number">2</div>
+                <h5>Add Details</h5>
+                <p class="text-muted">Fill marks, income, category and state.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="step-box">
+                <div class="step-number">3</div>
+                <h5>Check Eligibility</h5>
+                <p class="text-muted">See eligible and non-eligible scholarships with reasons.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="step-box">
+                <div class="step-number">4</div>
+                <h5>Apply</h5>
+                <p class="text-muted">Use the official link and document checklist.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== NOTICE ========== -->
+<section class="container pb-5">
+    <div class="alert alert-warning mb-0">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>Important:</strong> Scholarship records in this project are
+        <strong>SAMPLE DATA for testing</strong>. They are not verified government information.
+        Always confirm eligibility, amount and deadline on the official portal before applying.
+    </div>
+</section>
+
+{% endblock %}

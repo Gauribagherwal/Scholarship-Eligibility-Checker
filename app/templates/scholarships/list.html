@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Scholarships - ScholarCheck{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <h2 class="fw-bold mb-1"><i class="bi bi-award-fill text-primary me-2"></i>Scholarships</h2>
+    <p class="text-muted">Search and filter the scholarships stored in this project.</p>
+
+    <div class="alert alert-warning small">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+        Records marked <span class="badge text-bg-warning">SAMPLE DATA</span> are for testing only
+        and are not verified. Always confirm on the official website.
+    </div>
+
+    <!-- SEARCH AND FILTER FORM -->
+    <form method="GET" action="{{ url_for('scholarships.list_scholarships') }}"
+          class="card filter-card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-4">
+                    <label for="q" class="form-label">Search</label>
+                    <input type="text" class="form-control" id="q" name="q" value="{{ q }}"
+                           maxlength="100" placeholder="Name, provider or keyword">
+                </div>
+                <div class="col-md-4 col-lg-2">
+                    <label for="category" class="form-label">Category</label>
+                    <select class="form-select auto-submit" id="category" name="category">
+                        <option value="">All</option>
+                        {% for c in categories %}
+                        <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <label for="state" class="form-label">State</label>
+                    <select class="form-select auto-submit" id="state" name="state">
+                        <option value="">All</option>
+                        {% for st in states %}
+                        <option value="{{ st }}" {% if state == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <label for="level" class="form-label">Course Level</label>
+                    <select class="form-select auto-submit" id="level" name="level">
+                        <option value="">All</option>
+                        {% for lv in course_levels %}
+                        <option value="{{ lv }}" {% if level == lv %}selected{% endif %}>{{ lv }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <label for="sort" class="form-label">Sort by</label>
+                    <select class="form-select auto-submit" id="sort" name="sort">
+                        {% for key, option in sort_options.items() %}
+                        <option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ option[0] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="form-check">
+                        <input class="form-check-input auto-submit" type="checkbox" id="hide_expired"
+                               name="hide_expired" value="1" {% if hide_expired %}checked{% endif %}>
+                        <label class="form-check-label" for="hide_expired">Hide expired</label>
+                    </div>
+                </div>
+                <div class="col-lg-5 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+                    <a href="{{ url_for('scholarships.list_scholarships') }}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <p class="text-muted">
+        Showing <strong>{{ scholarships|length }}</strong> of <strong>{{ total }}</strong> scholarship(s)
+        {% if pages > 1 %}(page {{ page }} of {{ pages }}){% endif %}
+    </p>
+
+    <!-- SCHOLARSHIP CARDS -->
+    {% if scholarships %}
+    <div class="row g-4">
+        {% for s in scholarships %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card scholarship-card shadow-sm h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-2">
+                        {% if s.is_sample_data %}
+                        <span class="badge text-bg-warning">SAMPLE DATA</span>
+                        {% endif %}
+                        {% if s.is_verified %}
+                        <span class="badge text-bg-success">Verified</span>
+                        {% else %}
+                        <span class="badge text-bg-light border">Not verified</span>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="card-title fw-bold">
+                        <a href="{{ url_for('scholarships.detail', scholarship_id=s.id) }}"
+                           class="text-decoration-none text-dark stretched-link-title">{{ s.name }}</a>
+                    </h5>
+                    <p class="text-muted small mb-2">{{ s.provider }}</p>
+                    <p class="small">{{ (s.description or '') | truncate(110) }}</p>
+
+                    <ul class="list-unstyled small mb-3">
+                        <li><i class="bi bi-cash-coin text-success me-1"></i>
+                            {% if s.amount %}<strong>₹ {{ '{:,.0f}'.format(s.amount) }}</strong> per year
+                            {% else %}{{ s.amount_note or 'Amount not given' }}{% endif %}
+                        </li>
+                        <li><i class="bi bi-people text-primary me-1"></i>
+                            Category: {{ s.category_list or 'All categories' }}</li>
+                        <li><i class="bi bi-geo-alt text-danger me-1"></i>
+                            State: {{ s.state_list or 'All states' }}</li>
+                        <li><i class="bi bi-calendar-event me-1"></i>
+                            Deadline: {{ s.dl.display }}
+                            <span class="badge text-bg-{{ s.dl.badge }}">{{ s.dl.label }}</span>
+                        </li>
+                    </ul>
+
+                    <div class="mt-auto d-flex gap-2">
+                        <a href="{{ url_for('scholarships.detail', scholarship_id=s.id) }}"
+                           class="btn btn-primary btn-sm flex-grow-1">View Details</a>
+
+                        {% if g.user %}
+                        <form method="POST"
+                              action="{{ url_for('scholarships.toggle_save', scholarship_id=s.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="next" value="{{ request.full_path }}">
+                            {% if s.id in saved_ids %}
+                            <button type="submit" class="btn btn-warning btn-sm" title="Remove from saved">
+                                <i class="bi bi-bookmark-fill"></i> Saved
+                            </button>
+                            {% else %}
+                            <button type="submit" class="btn btn-outline-primary btn-sm" title="Save this scholarship">
+                                <i class="bi bi-bookmark"></i> Save
+                            </button>
+                            {% endif %}
+                        </form>
+                        {% else %}
+                        <a href="{{ url_for('auth.login', next=request.full_path) }}"
+                           class="btn btn-outline-primary btn-sm" title="Login to save">
+                            <i class="bi bi-bookmark"></i> Save
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- PAGINATION -->
+    {% if pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                <a class="page-link"
+                   href="{{ url_for('scholarships.list_scholarships', page=page-1, **filters) }}">Previous</a>
+            </li>
+            {% for p in range(1, pages + 1) %}
+            <li class="page-item {% if p == page %}active{% endif %}">
+                <a class="page-link"
+                   href="{{ url_for('scholarships.list_scholarships', page=p, **filters) }}">{{ p }}</a>
+            </li>
+            {% endfor %}
+            <li class="page-item {% if page == pages %}disabled{% endif %}">
+                <a class="page-link"
+                   href="{{ url_for('scholarships.list_scholarships', page=page+1, **filters) }}">Next</a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-search fs-1 text-muted"></i>
+        <h5 class="mt-3">No scholarships found</h5>
+        <p class="text-muted">Try a different keyword or click Reset.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

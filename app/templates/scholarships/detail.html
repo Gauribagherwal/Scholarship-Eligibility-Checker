@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ s['name'] }} - ScholarCheck{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('scholarships.list_scholarships') }}">Scholarships</a></li>
+            <li class="breadcrumb-item active">Details</li>
+        </ol>
+    </nav>
+
+    {% if s['is_sample_data'] %}
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>SAMPLE DATA.</strong> This record is for testing and is <strong>not verified</strong>
+        government information. Confirm the amount, rules and deadline on the official portal.
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Left: main information -->
+        <div class="col-lg-8">
+            <div class="card profile-card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="mb-2">
+                        {% if s['is_sample_data'] %}<span class="badge text-bg-warning">SAMPLE DATA</span>{% endif %}
+                        {% if s['is_verified'] %}
+                        <span class="badge text-bg-success">Verified</span>
+                        {% else %}
+                        <span class="badge text-bg-light border">Not verified</span>
+                        {% endif %}
+                    </div>
+
+                    <h2 class="fw-bold">{{ s['name'] }}</h2>
+                    <p class="text-muted">{{ s['provider'] }}</p>
+                    <p>{{ s['description'] or 'No description available.' }}</p>
+
+                    <h5 class="section-title mt-4">Eligibility Criteria</h5>
+                    <p>{{ s['eligibility_summary'] or 'Not available.' }}</p>
+
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Minimum marks</span>
+                            <strong>{% if s['min_marks_percent'] is not none %}{{ s['min_marks_percent']|round(0)|int }} %{% else %}No rule{% endif %}</strong>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Maximum family income</span>
+                            <strong>{% if s['max_family_income'] is not none %}₹ {{ '{:,.0f}'.format(s['max_family_income']) }}{% else %}No rule{% endif %}</strong>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Course level</span>
+                            <strong>{{ s['course_level'] or 'Any level' }}</strong>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Categories</span>
+                            <span>
+                                {% if categories %}
+                                    {% for c in categories %}<span class="badge bg-primary">{{ c }}</span> {% endfor %}
+                                {% else %}<strong>All categories</strong>{% endif %}
+                            </span>
+                        </li>
+
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">States</span>
+                            <span class="text-end">
+                                {% if states %}{{ states | join(', ') }}{% else %}<strong>All states</strong>{% endif %}
+                            </span>
+                        </li>
+                    </ul>
+
+                    <h5 class="section-title mt-4">Required Documents</h5>
+                    {% if documents %}
+                    <ul class="list-group">
+                        {% for d in documents %}
+                        <li class="list-group-item">
+                            <i class="bi bi-file-earmark-text text-primary me-2"></i>{{ d }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">No documents listed.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: amount, deadline, actions -->
+        <div class="col-lg-4">
+            <div class="card profile-card shadow-sm mb-4">
+                <div class="card-header profile-card-header">Quick Facts</div>
+                <div class="card-body">
+
+                    <p class="mb-1 text-muted">Scholarship amount</p>
+                    <h3 class="fw-bold text-success">
+                        {% if s['amount'] %}₹ {{ '{:,.0f}'.format(s['amount']) }}<small class="fs-6 text-muted"> / year</small>
+                        {% else %}<span class="fs-5">{{ s['amount_note'] or 'Not given' }}</span>{% endif %}
+                    </h3>
+
+                    <p class="mb-1 text-muted mt-3">Application deadline</p>
+                    <h5>{{ dl.display }}
+                        <span class="badge text-bg-{{ dl.badge }}">{{ dl.label }}</span>
+                    </h5>
+
+                    <hr>
+                    {% if g.user %}
+                    <form method="POST" action="{{ url_for('dashboard.set_status', scholarship_id=s['id']) }}" class="mb-2">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <label for="status" class="form-label small text-muted mb-1">My application status</label>
+                        <select name="status" id="status" class="form-select auto-submit">
+                            {% if not application %}
+                            <option value="" selected disabled>Not tracking yet. Choose a status</option>
+                            {% endif %}
+                            {% for st in statuses %}
+                            <option value="{{ st }}" {% if application and application['status'] == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                    {% endif %}
+                    <!-- Check Eligibility Button -->
+                    <a href="{{ url_for('eligibility.check') }}#sch-{{ s['id'] }}"
+                       class="btn btn-success w-100">
+                        <i class="bi bi-check2-circle"></i> Check my eligibility
+                    </a>
+
+                </div>
+            </div>
+
+            {% if s['source_note'] %}
+            <div class="small text-muted">
+                <i class="bi bi-info-circle"></i> {{ s['source_note'] }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
